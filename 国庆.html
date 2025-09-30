@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国庆快乐析析</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            min-height: 100vh; 
+            background: linear-gradient(135deg, #002b5c, #0047ab, #0066cc); 
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+        /* 粒子背景 */
+        #particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        /* 音乐控制按钮 */
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffd700;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 5;
+            transition: all 0.3s;
+        }
+        .music-btn:hover { background: rgba(255,255,255,0.4); }
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+        }
+        /* 标题动画 */
+        .title {
+            font-size: 4vw;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px #ffd700, 0 0 30px #ffd700, 0 0 45px #ffd700;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        /* 祝福文本 */
+        .blessing {
+            font-size: 2vw;
+            color: #f0f8ff;
+            text-align: center;
+            max-width: 800px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1.5s ease forwards 0.5s;
+        }
+        /* 国旗元素（可点击） */
+        .flag {
+            width: 200px;
+            height: 133px;
+            background: linear-gradient(to bottom, #de2910 33.3%, #fff 33.3%, #fff 66.6%, #00247d 66.6%);
+            position: relative;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+            animation: float 3s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.5s;
+        }
+        .flag:hover {
+            transform: scale(1.05) rotate(0deg);
+            box-shadow: 0 0 30px rgba(255,215,0,0.8);
+        }
+        .flag::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 66px;
+            height: 66px;
+            background: #ffd700;
+            border-radius: 50%;
+            margin: 10px;
+        }
+        /* 彩蛋弹窗（默认隐藏） */
+        .egg-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 10;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .egg-content {
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #de2910, #ffd700, #00247d);
+            color: #fff;
+            max-width: 90%;
+            width: 500px;
+        }
+        .egg-title {
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #fff;
+        }
+        .egg-text {
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+        .close-btn {
+            padding: 10px 30px;
+            background: #fff;
+            color: #00247d;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .close-btn:hover {
+            background: #ffd700;
+            transform: scale(1.05);
+        }
+        /* 烟花效果容器（默认隐藏） */
+        #fireworks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 8;
+            display: none;
+        }
+        /* 动画定义 */
+        @keyframes glow {
+            from { text-shadow: 0 0 15px #ffd700, 0 0 30px #ffd700; }
+            to { text-shadow: 0 0 25px #ffd700, 0 0 40px #ffd700, 0 0 60px #ffd700; }
+        }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+        @keyframes floatParticle {
+            0% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-15px) translateX(10px); }
+            50% { transform: translateY(-30px) translateX(0); }
+            75% { transform: translateY(-15px) translateX(-10px); }
+            100% { transform: translateY(0) translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景容器 -->
+    <div id="particles"></div>
+    <!-- 烟花效果容器 -->
+    <div id="fireworks"></div>
+    <!-- 音乐控制按钮 -->
+    <div class="music-btn" id="musicBtn">▶</div>
+    <!-- 音频元素（默认隐藏） -->
+    <<audio id="nationalAnthem" loop>
+    <source src="https://m.kugou.com/share/song.html?chain=djMzh87EtV2" type="audio/mpeg">
+    您的浏览器不支持音频播放
+ </audio>
+    <!-- 主内容容器 -->
+    <div class="container">
+        <h1 class="title">盛世华诞 · 举国同庆</h1>
+        <p class="blessing">
+            山河壮丽，岁月峥嵘；九州同庆，家国同心。<br>
+            愿以吾辈之青春，捍卫盛世之中华！<br>
+            祝祖国母亲生日快乐，繁荣昌盛！
+        </p>
+        <div class="flag" id="flag"></div>
+    </div>
+    <!-- 彩蛋弹窗 -->
+    <div class="egg-modal" id="eggModal">
+        <div class="egg-content">
+            <h2 class="egg-title">🎉 国庆彩蛋解锁成功！</h2>
+            <p class="egg-text">
+                每一面国旗，都承载着14亿人的家国情怀；<br>
+                每一次心跳，都呼应着祖国前进的脉搏。<br>
+                愿我们与祖国共赴山海，共谱新篇！<br>
+                <br>
+                —— 来自华夏儿女的真挚祝福
+            </p>
+            <button class="close-btn" id="closeBtn">关闭彩蛋</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 粒子背景逻辑
+        const particles = document.getElementById('particles');
+        const particleCount = 150;
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            const size = Math.random() * 6 + 2;
+            const posX = Math.random() * 100;
+            const posY = Math.random() * 100;
+            const delay = Math.random() * 5;
+            const duration = Math.random() * 15 + 10;
+            particle.style.cssText = `
+                position: absolute;
+                width: ${size}px;
+                height: ${size}px;
+                background: ${Math.random() > 0.7 ? '#ffd700' : '#fff'};
+                border-radius: 50%;
+                top: ${posY}%;
+                left: ${posX}%;
+                opacity: ${Math.random() * 0.6 + 0.2};
+                animation: floatParticle ${duration}s linear infinite ${delay}s;
+            `;
+            particles.appendChild(particle);
+        }
+
+        // 2. 音乐控制逻辑
+        const musicBtn = document.getElementById('musicBtn');
+        const nationalAnthem = document.getElementById('nationalAnthem');
+        let isPlaying = false;
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                nationalAnthem.pause();
+                musicBtn.textContent = '▶';
+            } else {
+                nationalAnthem.play();
+                musicBtn.textContent = '⏸';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // 3. 国旗彩蛋逻辑（点击触发烟花+弹窗）
+        const flag = document.getElementById('flag');
+        const eggModal = document.getElementById('eggModal');
+        const closeBtn = document.getElementById('closeBtn');
+        const fireworks = document.getElementById('fireworks');
+
+        // 生成烟花效果
+        function createFireworks() {
+            fireworks.style.display = 'block';
+            // 生成10组烟花
+            for (let i = 0; i < 10; i++) {
+                const firework = document.createElement('div');
+                const color = ['#de2910', '#ffd700', '#fff', '#00247d'][Math.floor(Math.random() * 4)];
+                const size = Math.random() * 80 + 50;
+                const posX = Math.random() * 80 + 10; // 10%-90%宽度
+                const posY = Math.random() * 60 + 20; // 20%-80%高度
+                // 烟花爆炸动画
+                firework.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    border-radius: 50%;
+                    background: radial-gradient(circle, ${color} 0%, transparent 70%);
+                    top: ${posY}%;
+                    left: ${posX}%;
+                    opacity: 0;
+                    animation: firework 2s ease forwards ${i * 0.3}s;
+                `;
+                fireworks.appendChild(firework);
+                // 2秒后移除烟花元素
+                setTimeout(() => firework.remove(), 2000);
+            }
+            // 5秒后隐藏烟花容器
+            setTimeout(() => fireworks.style.display = 'none', 5000);
+        }
+
+        // 烟花动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes firework {
+                0% { opacity: 0; transform: scale(0); }
+                50% { opacity: 1; transform: scale(1); }
+                100% { opacity: 0; transform: scale(1.5); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 点击国旗触发彩蛋
+        flag.addEventListener('click', () => {
+            createFireworks(); // 播放烟花
+            eggModal.style.display = 'flex'; // 显示弹窗
+            // 自动播放音乐（若未播放）
+            if (!isPlaying) {
+                nationalAnthem.play();
+                musicBtn.textContent = '⏸';
+                isPlaying = true;
+            }
+        });
+
+        // 关闭彩蛋弹窗
+        closeBtn.addEventListener('click', () => {
+            eggModal.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
